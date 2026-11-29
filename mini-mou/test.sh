@@ -34,8 +34,8 @@ normalize_assignment()
         shell0[0-1])
             printf 'Shell%s' "${lower#shell}"
             ;;
-        rush00)
-            printf 'Rush00'
+        rush0[01])
+            printf 'Rush%s' "${lower#rush}"
             ;;
         *)
             printf '%s' "$raw"
@@ -645,16 +645,16 @@ check_dependency()
 
 #check_dependency
 if [ "${1}" = "" ]; then
-    printf "Please select an assignment. e.g. './test.sh C01', './test.sh Shell00', or './test.sh Rush00'\n"
+    printf "Please select an assignment. e.g. './test.sh C01', './test.sh Shell00', or './test.sh Rush01'\n"
     exit 1
 fi
 normalized_arg="$(normalize_assignment "${1}")"
-if [[ "${normalized_arg}" =~ ^(C(0[0-9]|1[0-3])|Shell0[0-1]|Rush00)$ ]]; then
+if [[ "${normalized_arg}" =~ ^(C(0[0-9]|1[0-3])|Shell0[0-1]|Rush0[01])$ ]]; then
     main "${normalized_arg}"
     status=$?
     printf "$DEFAULT"
     exit "$status"
 else
-    printf "${RED}Invalid argument. Please select between C00 to C13, Shell00 to Shell01, or Rush00${DEFAULT}\n"
+    printf "${RED}Invalid argument. Please select between C00 to C13, Shell00 to Shell01, or Rush00 to Rush01${DEFAULT}\n"
     exit 1
 fi

@@ -40,8 +40,8 @@ normalize_assignment() {
     shell0[0-1])
       printf 'Shell%s' "${lower#shell}"
       ;;
-    rush00)
-      printf 'Rush00'
+    rush0[01])
+      printf 'Rush%s' "${lower#rush}"
       ;;
     *)
       printf '%s' "$raw"
@@ -58,7 +58,7 @@ detect_assignment() {
     raw="$(basename "$WORK_DIR")"
   fi
   assignment="$(normalize_assignment "$raw")"
-  [[ $assignment =~ ^(C(0[0-9]|1[0-3])|Shell0[0-1]|Rush00)$ ]]
+  [[ $assignment =~ ^(C(0[0-9]|1[0-3])|Shell0[0-1]|Rush0[01])$ ]]
 }
 
 if detect_assignment "$1"; then
@@ -73,7 +73,7 @@ if detect_assignment "$1"; then
   ./test.sh "$assignment"
   exit "$?"
 else
-  printf "${RED}Current directory does not match expected pattern (C[00~13], Shell[00~01], or Rush00).${DEFAULT}\n"
+  printf "${RED}Current directory does not match expected pattern (C[00~13], Shell[00~01], or Rush00–Rush01).${DEFAULT}\n"
   printf "${RED}Please navigate to an appropriate directory (or pass the project name, e.g. 'mini Shell00').${DEFAULT}\n"
   exit 1
 fi
