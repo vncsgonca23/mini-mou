@@ -65,7 +65,7 @@ cd /path/to/assignment/C02
 mini C02
 ```
 
-Use the corresponding assignment name for Shell00, Shell01, Rush00, Rush01, or C00–C13.
+Use the corresponding assignment name for Shell00, Shell01, Rush00–Rush02, or C00–C13.
 
 > The local suites cover the exercises listed below. The official evaluator may check additional cases.
 
@@ -89,6 +89,16 @@ The default run checks the mandatory 4×4 puzzle. The second command also checks
 5×5 through 9×9 after the mandatory checks pass. The suite builds the top-level
 C files, allows optional project headers, and checks external function usage,
 grid format and clues, invalid input, and puzzles without a solution.
+
+### Rush02
+
+Run `mini Rush02` from the directory containing the `ex00/` delivery. The
+suite uses `make`, `nm`, `python3`, and `timeout` to verify the build,
+allowed external functions, number conversion, and dictionary parsing.
+It uses the delivered `numbers.dict` and generated dictionaries in a copy of
+the delivery. Heap checks run when Valgrind is available and can start.
+After the mandatory checks pass, the runner reports punctuation, translated
+dictionary, and standard-input bonuses individually.
 
 ## Debugging
 
@@ -156,6 +166,7 @@ See the above, you can add more tests here. You need to manage your customizatio
 | Shell01               | 8/8                        | ex01–ex08 (ex00 is an exam reminder in the subject) |
 | Rush00                | 1/1                        | Auto-detects `rush00.c`..`rush04.c` (incl. multi-variant bonus), defense `(123, 42)` & edge cases |
 | Rush01                | 1/1                        | Mandatory 4×4 and optional 5×5–9×9 with `MINI_RUSH01_BONUS=1` |
+| Rush02                | 1/1                        | Build, dictionary parsing, large numbers, heap checks, and optional features |
 | C00                   | 9/9                        | ex00–ex08 (deliverables, allowed functions, `INT_MIN`/`INT_MAX` & edge cases) |
 | C01                   | 9/9                        | ex00–ex08 |
 | C02                   | 13/13                      | ex00–ex12 |

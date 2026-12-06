@@ -125,8 +125,15 @@ else
     fail_test "'make fclean' failed to remove libft.a"
 fi
 
+# Build the explicit archive target before any command can create the archive.
+if (cd "$TMP_DIR" && make fclean && [ ! -e libft.a ] && make libft.a && [ -f libft.a ]) >/dev/null 2>&1; then
+    pass_test "'make libft.a' builds the archive from a clean directory"
+else
+    fail_test "'make libft.a' failed to build the archive from a clean directory"
+fi
+
 # 6. make all & make re
-if (cd "$TMP_DIR" && make all >/dev/null 2>&1) && [ -f "$TMP_DIR/libft.a" ]; then
+if (cd "$TMP_DIR" && make fclean && make all && [ -f libft.a ]) >/dev/null 2>&1; then
     pass_test "'make all' builds libft.a"
 else
     fail_test "'make all' failed"

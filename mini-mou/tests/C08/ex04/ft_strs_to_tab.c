@@ -6,13 +6,61 @@
 
 struct s_stock_str	*ft_strs_to_tab(int ac, char **av);
 
-static void	free_tab(t_stock_str *tab)
+struct allocation
 {
-	if (!tab)
-		return ;
-	for (int i = 0; tab[i].str != 0; i++)
-		free(tab[i].copy);
-	free(tab);
+	void				*address;
+	struct allocation	*next;
+};
+
+static struct allocation	*allocations;
+
+#undef malloc
+#undef free
+void	*malloc(size_t size);
+void	free(void *address);
+
+void	*tracked_malloc(size_t size)
+{
+	struct allocation	*entry;
+	void				*address;
+
+	address = malloc(size);
+	if (!address)
+		return (NULL);
+	entry = malloc(sizeof(*entry));
+	if (!entry)
+	{
+		free(address);
+		return (NULL);
+	}
+	entry->address = address;
+	entry->next = allocations;
+	allocations = entry;
+	return (address);
+}
+
+void	tracked_free(void *address)
+{
+	struct allocation	**link;
+	struct allocation	*entry;
+
+	link = &allocations;
+	while (*link && (*link)->address != address)
+		link = &(*link)->next;
+	if (*link)
+	{
+		entry = *link;
+		*link = entry->next;
+		free(entry);
+	}
+	free(address);
+}
+
+/* Free actual allocations, even when several copy pointers share a block. */
+static void	free_allocations(void)
+{
+	while (allocations)
+		tracked_free(allocations->address);
 }
 
 int	main(void)
@@ -27,6 +75,7 @@ int	main(void)
 	if (tab1 == NULL)
 	{
 		printf("    " RED "[1] ft_strs_to_tab(5, strs) returned NULL\n" DEFAULT);
+		free_allocations();
 		return (-1);
 	}
 	int	ok1 = 1;
@@ -63,7 +112,7 @@ int	main(void)
 		else
 			printf("  " GREEN CHECKMARK GREY " [1] 5 strings (incl. empty) + deep copy + NULL sentinel verified\n" DEFAULT);
 	}
-	free_tab(tab1);
+	free_allocations();
 
 	/* Test 2: ac == 0 */
 	char		*strs2[] = {NULL};
@@ -75,7 +124,7 @@ int	main(void)
 	}
 	else
 		printf("  " GREEN CHECKMARK GREY " [2] ac == 0 returned valid sentinel-terminated array\n" DEFAULT);
-	free_tab(tab2);
+	free_allocations();
 
 	/* Test 3: Single empty string */
 	char		*strs3[] = {""};
@@ -89,7 +138,7 @@ int	main(void)
 	}
 	else
 		printf("  " GREEN CHECKMARK GREY " [3] Single empty string test passed\n" DEFAULT);
-	free_tab(tab3);
+	free_allocations();
 
 	return (error);
 }
