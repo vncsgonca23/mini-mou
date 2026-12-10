@@ -62,16 +62,21 @@ detect_assignment() {
 }
 
 if detect_assignment "$1"; then
-  if [[ $assignment =~ ^(C|Rush) ]]; then
-    run_norminette
-  fi
   TEST_DIR="$(mktemp -d "$WORK_DIR/.mini-mou.XXXXXX")" || exit 1
   trap cleanup EXIT
   trap handle_sigint SIGINT
   cp -R "$SCRIPT_DIR/mini-mou/." "$TEST_DIR" || exit 1
+  
   cd "$TEST_DIR" || exit 1
   ./test.sh "$assignment"
-  exit "$?"
+  test_exit_code=$?
+
+  cd "$WORK_DIR" || exit 1
+  if [[ $assignment =~ ^(C|Rush) ]]; then
+    run_norminette
+  fi
+
+  exit "$test_exit_code"
 else
   printf "${RED}Current directory does not match expected pattern (C[00~13], Shell[00~01], or Rush00–Rush02).${DEFAULT}\n"
   printf "${RED}Please navigate to an appropriate directory (or pass the project name, e.g. 'mini Shell00').${DEFAULT}\n"
